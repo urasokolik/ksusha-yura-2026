@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ксюша ♥ Юра — Игра о нашем 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ==================== SCREEN 1: DATE LOCK ==================== -->
+  <section id="screen-lock" class="screen active">
+    <canvas id="lock-stars-canvas" class="bg-canvas"></canvas>
+    <div class="lock-card pixel-box">
+      <div class="lock-heart">♥</div>
+      <h1 class="pixel-title-sm">СЕКРЕТНЫЙ ПОДАРОК</h1>
+      <p class="lock-subtitle">Чтобы открыть нашу историю,<br />введи дату начала наших отношений</p>
+
+      <form id="date-form" class="date-form" autocomplete="off">
+        <div class="date-inputs">
+          <input id="inp-day" type="text" inputmode="numeric" maxlength="2" placeholder="ДД" aria-label="День" />
+          <span class="date-dot">.</span>
+          <input id="inp-month" type="text" inputmode="numeric" maxlength="2" placeholder="ММ" aria-label="Месяц" />
+          <span class="date-dot">.</span>
+          <input id="inp-year" type="text" inputmode="numeric" maxlength="4" placeholder="ГГГГ" aria-label="Год" />
+        </div>
+        <button type="submit" class="pixel-btn yellow-btn">► ОТКРЫТЬ</button>
+      </form>
+
+      <div id="lock-error" class="lock-error" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: GIFT BOX ==================== -->
+  <section id="screen-gift" class="screen">
+    <canvas id="gift-bg-canvas" class="bg-canvas"></canvas>
+    <div class="sunburst" id="gift-sunburst"></div>
+
+    <div class="gift-stage" id="gift-trigger" role="button" tabindex="0" aria-label="Нажми на подарок">
+      <div class="gift-box-wrap" id="gift-box-wrap">
+        <canvas id="gift-pixel-canvas" width="220" height="200"></canvas>
+        <div class="gift-tag">
+          <div class="gift-tag-hole"></div>
+          <div class="gift-tag-text">
+            Для Ксюши<br />
+            <span>от Юры ♥</span>
+          </div>
+        </div>
+      </div>
+      <div class="gift-hint pixel-blink">нажми на подарок</div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: TITLE SCREEN ==================== -->
+  <section id="screen-title" class="screen">
+    <canvas id="title-canvas" class="bg-canvas"></canvas>
+    <div class="title-overlay">
+      <div class="title-names">
+        <span>КСЮША</span>
+        <span class="title-heart">♥</span>
+        <span>ЮРА</span>
+      </div>
+      <div class="title-sub">ИГРА О НАШЕМ 2026</div>
+      <button id="btn-start-game" class="pixel-btn yellow-btn big-btn">► НАЧАТЬ</button>
+      <div class="title-footer">загружено 38 воспоминаний · 12 глав · 69 007 сообщений</div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 4: WORLD MAP ==================== -->
+  <section id="screen-map" class="screen">
+    <canvas id="map-canvas" class="map-canvas"></canvas>
+
+    <!-- Top-left HUD -->
+    <div class="hud-left">
+      <div class="hud-names pixel-box-sm">Ксюша ♥ Юра</div>
+      <div class="hud-tracker pixel-box-sm">
+        <div class="hud-tracker-head">
+          <span>ОТКРЫТО:</span>
+          <span id="hud-count">0 / 12</span>
+        </div>
+        <div id="hud-months-grid" class="hud-months-grid"></div>
+      </div>
+    </div>
+
+    <!-- Top-right controls -->
+    <div class="hud-right">
+      <button id="btn-sound" class="icon-btn pixel-box-sm" title="Музыка и звуки">🔊</button>
+      <button id="btn-overview" class="icon-btn pixel-box-sm" title="Пролёт по всему году">🗺️</button>
+      <button id="btn-help" class="icon-btn pixel-box-sm" title="Управление">?</button>
+    </div>
+
+    <!-- Flyover banner -->
+    <div id="flyover-banner" class="flyover-banner hidden">
+      <div class="flyover-title">Весь наш 2026 — на одной карте</div>
+      <div id="flyover-polaroid" class="flyover-polaroid hidden">
+        <img id="flyover-img" src="" alt="" />
+        <div id="flyover-caption" class="flyover-caption"></div>
+      </div>
+    </div>
+
+    <!-- Chapter splash -->
+    <div id="chapter-splash" class="chapter-splash hidden">
+      <div class="chapter-splash-inner">
+        <div id="splash-chapter" class="splash-chapter">ГЛАВА 1</div>
+        <div id="splash-month" class="splash-month">ЯНВАРЬ</div>
+        <div id="splash-sub" class="splash-sub">Тот самый день — 12 января</div>
+      </div>
+    </div>
+
+    <!-- Bottom action bar -->
+    <div class="hud-bottom">
+      <button id="btn-prev-stop" class="pixel-btn dark-btn small-btn" title="Предыдущий месяц">◄</button>
+      <button id="btn-main-action" class="pixel-btn yellow-btn action-btn">► В ПУТЬ: ЯНВАРЬ</button>
+      <button id="btn-next-stop" class="pixel-btn dark-btn small-btn" title="Следующий месяц">►</button>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: MEMORY CARD (DIRECT MONTH GALLERY) ==================== -->
+  <div id="modal-memory" class="modal-backdrop hidden">
+    <div class="memory-card">
+      <div class="tape-strip"></div>
+      <button id="btn-memory-close" class="memory-close" title="Закрыть">✕</button>
+
+      <div class="memory-month-bar">
+        <span id="memory-month-badge" class="memory-month-badge">ЯНВАРЬ 2026</span>
+        <span id="memory-month-sub" class="memory-month-sub"></span>
+      </div>
+
+      <div class="memory-layout" id="memory-layout">
+        <!-- Left media (photo OR telegram chat bubble card) -->
+        <div class="memory-media" id="memory-media">
+          <img id="memory-img" src="" alt="Воспоминание" />
+          <div id="memory-chat-visual" class="memory-chat-visual hidden"></div>
+        </div>
+
+        <!-- Right handwritten note -->
+        <div class="memory-note">
+          <div id="memory-caption" class="memory-caption"></div>
+          <div id="memory-date-row" class="memory-date-row">
+            <span id="memory-date">Январь 2026</span>
+            <span id="memory-counter">1 / 8</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="memory-nav-bar">
+        <button id="btn-mem-prev" class="mem-nav-btn">◄ назад</button>
+        <button id="btn-mem-next" class="mem-nav-btn primary-nav">дальше ►</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FINAL LOCK (NYE COUNTDOWN) ==================== -->
+  <div id="modal-final-lock" class="modal-backdrop hidden">
+    <div class="final-lock-box pixel-box">
+      <h2 class="final-lock-title">ЕЩЁ НЕ ВРЕМЯ...</h2>
+      <p class="final-lock-text">
+        Все 12 месяцев открыты!<br />
+        Последний подарок откроется в новогоднюю ночь — возвращайся сюда после боя курантов ✨
+      </p>
+      <!-- Secret unlock: 5 quick clicks on countdown box -->
+      <div id="nye-countdown" class="nye-countdown" title="">00 ДН 00:00:00</div>
+      <button id="btn-final-lock-ok" class="pixel-btn yellow-btn">ПОНЯТНО</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: HELP ==================== -->
+  <div id="modal-help" class="modal-backdrop hidden">
+    <div class="final-lock-box pixel-box">
+      <h2 class="final-lock-title">КАК ИГРАТЬ</h2>
+      <p class="final-lock-text" style="text-align:left;">
+        • Нажимай кнопку внизу или кликай прямо по сундукам на карте, чтобы Ксюша и Юра шли к следующему месяцу.<br /><br />
+        • Внутри каждого сундука сразу открываются наши фото и тёплые моменты из чата — просто листай их до конца месяца.<br /><br />
+        • Когда пройдёшь все 12 месяцев, откроется дорога к финальному новогоднему подарку 2027!
+      </p>
+      <button id="btn-help-close" class="pixel-btn yellow-btn">ПОНЯТНО</button>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 5: FINALE ==================== -->
+  <section id="screen-finale" class="screen">
+    <canvas id="finale-stars-canvas" class="bg-canvas"></canvas>
+
+    <!-- Finale Step 1: Photo Heart -->
+    <div id="finale-heart-stage" class="finale-stage hidden">
+      <div class="finale-top-hint">Нажми на любую фотографию, чтобы приблизить ♥</div>
+      <div id="photo-heart-container" class="photo-heart-container"></div>
+      <button id="btn-heart-next" class="pixel-btn dark-btn finale-next-btn">ДАЛЬШЕ ►</button>
+    </div>
+
+    <!-- Finale Lightbox for Heart Photo -->
+    <div id="heart-lightbox" class="modal-backdrop hidden">
+      <div class="lightbox-inner">
+        <img id="lightbox-img" src="" alt="" />
+        <div id="lightbox-caption" class="lightbox-caption"></div>
+      </div>
+    </div>
+
+    <!-- Finale Step 2: Year Stats -->
+    <div id="finale-stats-stage" class="finale-stage hidden">
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-num" data-target="353">0</div>
+          <div class="stat-label">дней вместе</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-target="69007">0</div>
+          <div class="stat-label">сообщений в тг</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-target="38">0</div>
+          <div class="stat-label">любимых фото</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-target="12">0</div>
+          <div class="stat-label">месяцев</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-target="1">0</div>
+          <div class="stat-label">история — наша</div>
+        </div>
+      </div>
+      <button id="btn-stats-next" class="pixel-btn dark-btn finale-next-btn">ДАЛЬШЕ ►</button>
+    </div>
+
+    <!-- Finale Step 3: Handwritten Letter -->
+    <div id="finale-letter-stage" class="finale-stage hidden">
+      <div class="letter-paper" id="letter-paper">
+        <h2 class="letter-heading">С Новым годом, моя самая любимая Ксюша! ♥</h2>
+        <div id="letter-body" class="letter-body"></div>
+        <div class="letter-tap-hint" id="letter-tap-hint">нажми на письмо, чтобы показать всё сразу</div>
+      </div>
+      <button id="btn-letter-next" class="pixel-btn dark-btn finale-next-btn">ДАЛЬШЕ ►</button>
+    </div>
+
+    <!-- Finale Step 4: Movie Credits -->
+    <div id="finale-credits-stage" class="finale-stage hidden">
+      <div class="credits-viewport">
+        <div id="credits-roll" class="credits-roll">
+          <div class="credit-block">
+            <div class="credit-role">В ГЛАВНЫХ РОЛЯХ</div>
+            <div class="credit-val">Ксюша</div>
+            <div class="credit-val">Юра</div>
+          </div>
+          <div class="credit-block">
+            <div class="credit-role">СЦЕНАРИЙ</div>
+            <div class="credit-val">2026 год</div>
+          </div>
+          <div class="credit-block">
+            <div class="credit-role">НАЧАЛО ИСТОРИИ</div>
+            <div class="credit-val">12 января, 19:45</div>
+          </div>
+          <div class="credit-block">
+            <div class="credit-role">ЛОКАЦИИ</div>
+            <div class="credit-val">все места, где мы были вместе</div>
+          </div>
+          <div class="credit-block">
+            <div class="credit-role">САУНДТРЕК</div>
+            <div class="credit-val">наш смех и голосовые до ночи</div>
+          </div>
+          <div class="credit-block">
+            <div class="credit-role">СПЕЦЭФФЕКТЫ</div>
+            <div class="credit-val">69 007 сообщений и 38 фото</div>
+          </div>
+          <div class="credit-block">
+            <div class="credit-role">ОТДЕЛЬНОЕ СПАСИБО</div>
+            <div class="credit-val">тебе, Ксюша — за то, что ты рядом ♥</div>
+          </div>
+          <div class="credit-block credit-end">
+            <div class="credit-role">ПРОДОЛЖЕНИЕ СЛЕДУЕТ...</div>
+            <div class="credit-val">В 2027 ГОДУ ✨</div>
+          </div>
+        </div>
+      </div>
+      <div class="credits-actions">
+        <button id="btn-credits-replay" class="pixel-btn yellow-btn">↺ ЕЩЁ РАЗ</button>
+        <button id="btn-credits-map" class="pixel-btn dark-btn">НА КАРТУ</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
