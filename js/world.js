@@ -537,10 +537,10 @@ window.PixelWorld = (function () {
     ctx.fillText('2027', x, y + 20);
   }
 
-  function drawSpeechBubble(ctx, x, y, text) {
+  function drawSpeechBubble(ctx, x, y, text, camX, viewW) {
     if (!text) return;
     ctx.font = '700 20px "Caveat", cursive';
-    const maxW = 248;
+    const maxW = Math.min(248, (viewW || 400) - 28);
     const words = text.split(' ');
     const lines = [];
     let line = '';
@@ -557,19 +557,27 @@ window.PixelWorld = (function () {
 
     const bw = Math.min(maxW, Math.max(...lines.map((l) => ctx.measureText(l).width)) + 26);
     const bh = lines.length * 22 + 16;
-    const bx = Math.round(x - bw / 2);
+    let bx = Math.round(x - bw / 2);
+    // Clamp bubble inside visible viewport so it never gets clipped on iPhone!
+    if (typeof camX === 'number' && typeof viewW === 'number') {
+      const minBx = Math.round(camX + 12);
+      const maxBx = Math.round(camX + viewW - bw - 12);
+      bx = Math.max(minBx, Math.min(maxBx, bx));
+    }
     const by = Math.round(y - bh - 14);
+    const textCenterX = bx + Math.round(bw / 2);
 
     px(ctx, bx, by, bw, bh, '#111');
     px(ctx, bx + 3, by + 3, bw - 6, bh - 6, '#fffdf7');
-    px(ctx, x - 5, by + bh - 2, 10, 6, '#fffdf7');
-    px(ctx, x - 7, by + bh, 3, 5, '#111');
-    px(ctx, x + 4, by + bh, 3, 5, '#111');
+    const ptrX = Math.max(bx + 12, Math.min(bx + bw - 12, Math.round(x)));
+    px(ctx, ptrX - 5, by + bh - 2, 10, 6, '#fffdf7');
+    px(ctx, ptrX - 7, by + bh, 3, 5, '#111');
+    px(ctx, ptrX + 4, by + bh, 3, 5, '#111');
 
     ctx.fillStyle = '#1e2230';
     ctx.textAlign = 'center';
     lines.forEach((l, i) => {
-      ctx.fillText(l, Math.round(x), by + 23 + i * 22);
+      ctx.fillText(l, textCenterX, by + 23 + i * 22);
     });
   }
 
@@ -674,32 +682,49 @@ window.PixelWorld = (function () {
       ctx.lineWidth = 44;
       ctx.stroke();
 
-      // Village houses with animated chimney smoke
-      drawHouse(ctx, w * 0.14, horizon + 26, true, t);
-      drawHouse(ctx, w * 0.85, horizon + 34, true, t + 1.2);
-      drawHouse(ctx, w * 0.34, h - 62, true, t + 2.4);
+      // Village houses & rich scenery (adapted spacing on narrow mobile screens)
+      const isNarrow = w < 560;
+      if (isNarrow) {
+        drawHouse(ctx, w * 0.17, horizon + 26, true, t);
+        drawHouse(ctx, w * 0.84, horizon + 34, true, t + 1.2);
+        const mobTrees = [
+          [0.05, 90, 0.9, 1], [0.46, 26, 0.9, 1], [0.64, 30, 0.85, 0],
+          [0.93, 95, 0.95, 1], [0.14, 225, 0.95, 0], [0.88, 225, 0.95, 1]
+        ];
+        mobTrees.forEach(([pxp, dy, sc, v]) => drawTree(ctx, w * pxp, horizon + dy, 'winter', sc, v, t));
+        drawLamp(ctx, w * 0.34, horizon + 55);
+        drawLamp(ctx, w * 0.68, horizon + 60);
+        drawSnowman(ctx, w * 0.72, horizon + 148);
+        drawSignpost(ctx, w * 0.22, horizon + 178, '2026 →');
 
-      // Rich layered forest & festive pines
-      const trees = [
-        [0.05, 28, 1.1, 1], [0.23, 22, 0.95, 0], [0.39, 34, 1.0, 1],
-        [0.54, 24, 0.85, 0], [0.68, 30, 1.15, 1], [0.76, 65, 0.9, 0],
-        [0.94, 48, 1.1, 1], [0.11, 150, 1.05, 0], [0.58, 175, 1.0, 1],
-        [0.88, 165, 1.15, 0]
-      ];
-      trees.forEach(([pxp, dy, sc, v]) => {
-        drawTree(ctx, w * pxp, horizon + dy, 'winter', sc, v, t);
-      });
+        const cy = horizon + (h - horizon) * 0.43;
+        drawCharacter(ctx, w * 0.38, cy, 'boy', t * 0.5, 'Юра', t, true);
+        drawCharacter(ctx, w * 0.38 + 56, cy + 4, 'girl', t * 0.5 + 1.2, 'Ксюша', t, true);
+      } else {
+        drawHouse(ctx, w * 0.14, horizon + 26, true, t);
+        drawHouse(ctx, w * 0.85, horizon + 34, true, t + 1.2);
+        drawHouse(ctx, w * 0.34, h - 62, true, t + 2.4);
 
-      drawLamp(ctx, w * 0.45, horizon + 50);
-      drawLamp(ctx, w * 0.72, horizon + 60);
-      drawBench(ctx, w * 0.52, horizon + 108, true);
-      drawSnowman(ctx, w * 0.64, horizon + 125);
-      drawSignpost(ctx, w * 0.36, horizon + 108, '2026 →');
+        const trees = [
+          [0.05, 28, 1.1, 1], [0.23, 22, 0.95, 0], [0.39, 34, 1.0, 1],
+          [0.54, 24, 0.85, 0], [0.68, 30, 1.15, 1], [0.76, 65, 0.9, 0],
+          [0.94, 48, 1.1, 1], [0.11, 150, 1.05, 0], [0.58, 175, 1.0, 1],
+          [0.88, 165, 1.15, 0]
+        ];
+        trees.forEach(([pxp, dy, sc, v]) => {
+          drawTree(ctx, w * pxp, horizon + dy, 'winter', sc, v, t);
+        });
 
-      // Detailed Юра & Ксюша standing together
-      const cy = horizon + (h - horizon) * 0.44;
-      drawCharacter(ctx, w * 0.22, cy, 'boy', t * 0.5, 'Юра', t, true);
-      drawCharacter(ctx, w * 0.22 + 52, cy + 4, 'girl', t * 0.5 + 1.2, 'Ксюша', t, true);
+        drawLamp(ctx, w * 0.45, horizon + 50);
+        drawLamp(ctx, w * 0.72, horizon + 60);
+        drawBench(ctx, w * 0.52, horizon + 108, true);
+        drawSnowman(ctx, w * 0.64, horizon + 125);
+        drawSignpost(ctx, w * 0.36, horizon + 108, '2026 →');
+
+        const cy = horizon + (h - horizon) * 0.44;
+        drawCharacter(ctx, w * 0.22, cy, 'boy', t * 0.5, 'Юра', t, true);
+        drawCharacter(ctx, w * 0.22 + 52, cy + 4, 'girl', t * 0.5 + 1.2, 'Ксюша', t, true);
+      }
 
       // Snowflakes
       ctx.fillStyle = 'rgba(255,255,255,0.9)';
@@ -1013,7 +1038,8 @@ window.PixelWorld = (function () {
         } else {
           state.walkPhase = 0;
         }
-        const desiredCam = Math.max(0, Math.min(WORLD_W - w, state.charX - w * 0.42));
+        const camRatio = w < 540 ? 0.34 : 0.42;
+        const desiredCam = Math.max(0, Math.min(WORLD_W - w, state.charX - w * camRatio));
         state.camX += (desiredCam - state.camX) * 0.1;
       }
 
@@ -1132,7 +1158,7 @@ window.PixelWorld = (function () {
         ctx.fillText('♥', state.charX - 1, hy);
 
         if (!state.moving && state.bubbleText) {
-          drawSpeechBubble(ctx, state.charX, cy - 92, state.bubbleText);
+          drawSpeechBubble(ctx, state.charX, cy - 92, state.bubbleText, state.camX, w);
         }
       }
 

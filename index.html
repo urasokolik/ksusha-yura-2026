@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Ксюша ♥ Юра — Игра о нашем 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -75,10 +75,10 @@
     <!-- Top-left HUD -->
     <div class="hud-left">
       <div class="hud-names pixel-box-sm">Ксюша ♥ Юра</div>
-      <div class="hud-tracker pixel-box-sm">
-        <div class="hud-tracker-head">
+      <div class="hud-tracker pixel-box-sm" id="hud-tracker">
+        <div class="hud-tracker-head" id="hud-tracker-toggle" role="button" tabindex="0">
           <span>ОТКРЫТО:</span>
-          <span id="hud-count">0 / 12</span>
+          <span><span id="hud-count">0 / 12</span> <span class="hud-chevron">▾</span></span>
         </div>
         <div id="hud-months-grid" class="hud-months-grid"></div>
       </div>

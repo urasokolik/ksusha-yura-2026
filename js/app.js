@@ -192,6 +192,8 @@
       pill.innerHTML = `<span>${m.short}</span><span>${openedMonths.has(m.id) ? '✓' : '·'}</span>`;
       pill.onclick = () => {
         FX.click();
+        const tracker = document.getElementById('hud-tracker');
+        if (tracker && window.innerWidth <= 720) tracker.classList.add('collapsed');
         goToStop(idx, true);
       };
       grid.appendChild(pill);
@@ -259,6 +261,21 @@
   }
 
   function bindMapControls() {
+    // Collapsible tracker on mobile (collapsed by default on screens <= 720px)
+    const tracker = document.getElementById('hud-tracker');
+    const trackerToggle = document.getElementById('hud-tracker-toggle');
+    if (tracker && window.innerWidth <= 720) {
+      tracker.classList.add('collapsed');
+    }
+    if (trackerToggle && tracker) {
+      trackerToggle.onclick = () => {
+        if (window.innerWidth <= 720) {
+          FX.click();
+          tracker.classList.toggle('collapsed');
+        }
+      };
+    }
+
     document.getElementById('btn-main-action').onclick = () => {
       FX.click();
       const allOpened = openedMonths.size >= DATA.months.length;
@@ -549,10 +566,11 @@
 
     const photos = DATA.allPhotos;
     const total = photos.length;
-    const cw = container.clientWidth || 640;
-    const ch = container.clientHeight || 520;
-    const scaleX = Math.min(cw, 660) / 36;
-    const scaleY = Math.min(ch, 540) / 34;
+    const cw = container.clientWidth || 350;
+    const ch = container.clientHeight || 480;
+    const pad = cw < 480 ? 48 : 80;
+    const scaleX = Math.min(cw - pad, 640) / 34;
+    const scaleY = Math.min(ch - pad, 520) / 33;
 
     photos.forEach((p, i) => {
       let t, ringScale;
